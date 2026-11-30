@@ -3,20 +3,33 @@
 
 tempFile=$(mktemp) #to be used everywhere. No threading and files only need to persist for the duration of the local function so might as well only have one
 
+
 getDistro(){
-  echo "What version of Linux are you using? ('mint' or 'debian')"
-  local distro
-  read distro
+  
+  
+  local distro="$(lsb_release -is)"
   #parse some other ways that they might input
-  if [ "$distro" = "m" ] || [ "$distro" = "mint21" ] ; then
+  if [ "$distro" = "m" ] || [ "$distro" = "mint21" ] || [ "$distro" = "linuxMint" ] ; then
     distro="mint"
+    return [0]
   fi
 
-  if [ "$distro" = "d" ] || [ "$distro" = "deb" ] ; then
+  if [ "$distro" = "d" ] || [ "$distro" = "deb" ] || [[ $distro == *"debian"* ]]; then
     distro="debian"
+    return [0]
   fi
 
-  echo "$distro"
+  if [ "$distro" = "cachyos"] ; then
+    echo "Running this script on CachyOS is meant for DEVELOPMENT ONLY. Expect bugs! The script will act like you are using mint. Continue at your own risk!"
+    distro="mint"
+    return [0]
+  fi
+
+  while  [ "$distro" != "debian" ] && [ "$distro" != "mint" ] ; do
+    echo "UNABLE TO AUTO DETECT DISTRO! What version of Linux are you using? ('mint' or 'debian')"
+    read distro
+  done
+  
 }
 
 getUserAccountInformation(){
