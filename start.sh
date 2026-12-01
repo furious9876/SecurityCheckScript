@@ -12,6 +12,17 @@ warn(){
   fi
   echo -e -n "[\ESC[31mWARN\ESC[0m] "
   echo "$1"
+  exit 0
+}
+
+notify(){
+  if [ $# -lt 1 ] ; then
+    warn "Undefined note called!!"
+    return [0]
+  fi
+  echo -e -n "[\ESC[93mNOTE\ESC[0m] "
+  echo "$1"
+  exit 0
 }
 
 
@@ -26,6 +37,7 @@ getHelp(){
       return [1]
     fi
   fi
+  exit 0
 }
 
 getDistro(){
@@ -33,8 +45,21 @@ getDistro(){
 
   if [ ["$distro" != mint] && [ "$distro" != debian ] ] ; then
     safeMode="true"
+    
   else
-    safeMode="false"
+    notify "Safe mode is set to FALSE. Is this OK? [y/n]"
+    local resp=""
+    while [ [ "$resp" != "n" ] && [ "$resp" != "y" ] ] ; do
+      read resp
+    done
+    if [ "$resp" = "y" ] ; then
+      notify "Safe mode is set to FALSE"
+      safeMode="false"
+    elif [ "$resp" = "n" ] ; then
+      notify "Changing samge mode to TRUE"
+      safemode="true"
+    fi
+    
   fi
 }
 
