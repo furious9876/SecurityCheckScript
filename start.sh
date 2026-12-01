@@ -91,6 +91,7 @@ getUserAccountInformation(){
   output=$(awk -F':' '{if($3 >= 1000 && $1 != "nobody") print $0}' /etc/passwd)
   while read -r line; do
     echo "$line"
+    printf "$line"
   done <<<"$output"
 }
 #$1 is list of found users in system $2 should be list of approved users
@@ -99,12 +100,13 @@ checkUserAccountValidity(){
   local line
   local validUsers
   local foundUserData
+  IFS=$OLDDIFS
   read -r -p "Enter all valid users seperated by a space ONLY (new line will mess everything up and I cant get it to work sry). Enter '' to skip valid user check.   " -a validUsers
   if [ "${validUsers[*]}" = "" ] ; then
     notify "Not checking for valid users!"
     return 2 #the user didn't want to check for account validity. So we are going to skip it.
   fi
-  while read -r foundUserData ; do
+  while read -r -d ' ' foundUserData ; do
     local username
     username="$(awk -F':' '{print $1}' <<< "$foundUserData")"
     
@@ -153,7 +155,7 @@ main(){
   foundUserAccounts="$(getUserAccountInformation)"
   local unauthorizedUsers
   unauthorizedUsers=$(checkUserAccountValidity "$foundUserAccounts")
-  notify "Found users:"
+  notify "Found UNAUTHORIZED users:"
   echo "$unauthorizedUsers"
   removeUsers "$unauthorizedUsers"
 
