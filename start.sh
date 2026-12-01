@@ -43,12 +43,13 @@ getHelp(){
 getDistro(){
   local distro="$(lsb_release -is)"
 
-  if [ ["$distro" != mint] && [ "$distro" != debian ] ] ; then
+  if [ ["$distro" != "mint"] && [ "$distro" != "debian" ] ] ; then
     safeMode="true"
     
   else
     notify "Safe mode is set to FALSE. Is this OK? [y/n]"
     local resp=""
+    read resp
     while [ [ "$resp" != "n" ] && [ "$resp" != "y" ] ] ; do
       read resp
     done
