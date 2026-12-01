@@ -36,26 +36,6 @@ getDistro(){
   else
     safeMode="false"
   fi
-  #parse some other ways that they might input
-  if [ "$distro" = "m" ] || [ "$distro" = "mint21" ] || [ "$distro" = "linuxMint" ] ; then
-    distro="mint"
-    return [0]
-  fi
-
-  if [ "$distro" = "d" ] || [ "$distro" = "deb" ] || [[ "$distro" == "Debian"]]; then
-    distro="debian"
-    return [0]
-  fi
-
-  if [ "$distro" = "cachyos"] ; then
-    echo "Running this script on CachyOS is meant for DEVELOPMENT ONLY. Expect bugs! The script will act like you are using mint. Continue at your own risk!"
-    distro="mint"
-    return [0]
-  fi
-  while  [ "$distro" != "debian" ] && [ "$distro" != "mint" ] ; do
-    echo "UNABLE TO AUTO DETECT DISTRO! What version of Linux are you using? ('mint' or 'debian')"
-    read distro
-  done
 }
 
 createSystemRestorePoint(){
@@ -92,7 +72,6 @@ checkUserAccountValidity(){
         break
       fi
     done <<< "$2"
-
     if [ $found = "true" ] ; then
       #don't need to do anything about it because its valid!
       local pass
@@ -108,7 +87,7 @@ removeUsers(){
    #uncomment if needed
    #IFS=$OLDDIFS
    if [ "$safeMode" = "true" ] ; then
-     warn "Safe mode enabled; no actual accoun deletion will occur!"
+     warn "Safe mode enabled; no actual account deletion will occur!"
      return [2]
    fi
    invalidUsersArr=($1)
@@ -123,7 +102,8 @@ main(){
   echo "Enter all valid users seperated by a space. Enter '' to skip valid user check"
   local validUsers
   read validUsers
-  checkUserAccountValidity $foundUserAccounts $validUsers
+  local unauthorizedUsers=checkUserAccountValidity $foundUserAccounts $validUsers
+  removeUsers $unauthorizedUsers
 }
 
 
