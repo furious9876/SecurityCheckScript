@@ -2,6 +2,17 @@
 
 
 tempFile=$(mktemp) #to be used everywhere. No threading and files only need to persist for the duration of the local function so might as well only have one
+safeMode="true" #safe mode ensures that no actual harm is done to the system
+
+
+warn(){
+  if [ $# -lt 1 ] ; then
+    warn "Undefined warning called!!"
+    return [0]
+  fi
+  echo -e -n "[\ESC[31mWARN\ESC[0m] "
+  echo "$1"
+}
 
 
 getHelp(){
@@ -10,7 +21,7 @@ getHelp(){
   else
     cat ./helpInfo.txt
     if [ $? -ne 0 ] ; then
-      echo -e "\ESC[31mHelp text file does not exist! Try recloning/syncing the repo.\ESC[0m"
+      warn "Help text file does not exist! Try recloning/syncing the repo."
       exit 1
       return [1]
     fi
@@ -19,6 +30,12 @@ getHelp(){
 
 getDistro(){
   local distro="$(lsb_release -is)"
+
+  if [ ["$distro" != mint] && [ "$distro" != debian ] ] ; then
+    safeMode="true"
+  else
+    safeMode="false"
+  fi
   #parse some other ways that they might input
   if [ "$distro" = "m" ] || [ "$distro" = "mint21" ] || [ "$distro" = "linuxMint" ] ; then
     distro="mint"
@@ -61,7 +78,7 @@ getUserAccountInformation(){
 #Exit code "2" means that the user opted out of account validity checking.
 checkUserAccountValidity(){
   local line
-  if [ "$2" = "" ] ; then
+  if [ [ $# -lt 2] || [ "$2" = "" ] ] ; then
     exit 2
     return [2] #the user didn't want to check for account validity. So we are going to skip it.
   fi
@@ -83,6 +100,21 @@ checkUserAccountValidity(){
       echo "$username is an INVALID user!"
     fi
   done <<< "$1"
+}
+
+
+
+removeUsers(){
+   #uncomment if needed
+   #IFS=$OLDDIFS
+   if [ "$safeMode" = "true" ] ; then
+     warn "Safe mode enabled; no actual accoun deletion will occur!"
+     return [2]
+   fi
+   invalidUsersArr=($1)
+   for user in ($invalidUsersArr) ; do
+     deluser user
+   done
 }
 
 main(){
