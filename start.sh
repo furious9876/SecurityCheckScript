@@ -98,7 +98,7 @@ getUserAccountInformation(){
 checkUserAccountValidity(){
   local line
   local validUsers
-  read -r -p "Enter all valid users seperated by a space. Enter '' to skip valid user check.   " validUsers
+  read -r -p "Enter all valid users seperated by a space. Enter '' to skip valid user check.   " -d '' validUsers
   if [ "$validUsers" = "" ] ; then
     notify "Not checking for valid users!"
     return 2 #the user didn't want to check for account validity. So we are going to skip it.
@@ -137,7 +137,7 @@ removeUsers(){
    local response
    echo "------------------------------------------"
    IFS=$OLDDIFS
-   read -p "Proceed with deleting users \n ${invalidUsersArr[*]}? [Y/n]" -r -d '' response
+   read -p "Proceed with deleting users \n ${invalidUsersArr[*]}? [Y/n]" -r response
    if [ "$response" = "y" ]; then
     :
    elif [ "$response" = "n" ]; then
