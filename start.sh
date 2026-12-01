@@ -1,7 +1,7 @@
 #!/bin/bash
 
 
-tempFile=$(mktemp) #to be used everywhere. No threading and files only need to persist for the duration of the local function so might as well only have one
+#tempFile=$(mktemp) #to be used everywhere. No threading and files only need to persist for the duration of the local function so might as well only have one
 safeMode="true" #safe mode ensures that no actual harm is done to the system
 
 
@@ -28,7 +28,7 @@ notify(){
 
 getHelp(){
   if [ $# -ge 1 ] ; then
-    local pass #TODO MAKE SPECIFIC HELP FUNCTIONS
+    : #TODO MAKE SPECIFIC HELP FUNCTIONS
   else
     cat ./helpInfo.txt
     if [ $? -ne 0 ] ; then
@@ -40,13 +40,14 @@ getHelp(){
 }
 
 getDistro(){
-  local distro="$(lsb_release -is)"
+  local distro
+  distro="$(lsb_release -is)"
   IFS="\n"
   i=()
-  for i in $(distro); do
+  for i in $distro; do
     IFS=$OLDDIFS
     #i=$(i)
-    if [ $(wc -w <<< "$i") -eq 1 ] ; then
+    if [ "$(wc -w <<< "$i")" -eq 1 ] ; then
       distro=$i
       break
     fi
@@ -60,35 +61,35 @@ getDistro(){
   else
     notify "Safe mode is set to FALSE by default for $distro. Is this an OK selection? [y/n]"
     local resp=""
-    read resp
+    read -r resp
     while [[  ("$resp" != "n") && ("$resp" != "y") ]] ; do
-      read resp
+      read -r resp
     done
     if [ "$resp" = "y" ] ; then
       notify "Safe mode is set to FALSE"
       safeMode="false"
     elif [ "$resp" = "n" ] ; then
       notify "Changing safe mode to TRUE"
-      safemode="true"
+      safeMode="true"
     fi
     
   fi
 }
 
 createSystemRestorePoint(){
-  local pass
+  :
 }
 
 restoreFromRestorePoint(){
-  local pass
+  :
 }
 
 getUserAccountInformation(){
-  local curDir=$(pwd)
   local line
-  local output=$(awk -F':' '{if($3 >= 1000 && $1 != "nobody") print $0}' /etc/passwd)
-  while read line; do
-    echo $line
+  local output
+  output=$(awk -F':' '{if($3 >= 1000 && $1 != "nobody") print $0}' /etc/passwd)
+  while read -r line; do
+    echo "$line"
   done <<<"$output"
 }
 #$1 is list of found users in system $2 should be list of approved users
@@ -96,24 +97,25 @@ getUserAccountInformation(){
 checkUserAccountValidity(){
   local line
   local validUsers
-  read -p "Enter all valid users seperated by a space. Enter '' to skip valid user check.   " validUsers
+  read -p -r "Enter all valid users seperated by a space. Enter '' to skip valid user check.   " validUsers
   if [ "$validUsers" = "" ] ; then
     notify "Not checking for valid users!"
     return 2 #the user didn't want to check for account validity. So we are going to skip it.
   fi
-  while read foundUserData ; do
-    local username="$(awk -F':' '{print $1}' <<< $foundUserData)"
+  while read -r foundUserData ; do
+    local username
+    username="$(awk -F':' '{print $1}' <<< "$foundUserData")"
     local validUser
     local found="false"
-    while read validUser; do
+    while read -r validUser; do
       if [ "$validUser" = "$username" ]; then
         found="true"
         break
       fi
     done <<< "$validUsers"
-    if [ $found = "true" ] ; then
+    if [ "$found" = "true" ] ; then
       #don't need to do anything about it because its valid!
-      local pass
+      :
     else 
       echo "$username is an INVALID user!"
     fi
@@ -130,30 +132,32 @@ removeUsers(){
      return 2
    fi
    
-   invalidUsersArr=($1)
+   invalidUsersArr=("$1")
    local response
-   read -p "proceed with deleting users $invalidUsersArr? [Y/n]" response
+   read -p "proceed with deleting users ${invalidUsersArr[*]}? [Y/n]" response
    if [ "$response" = "y" ]; then
-    break
-   elif ["$response" = "n"]; then
+    :
+   elif [ "$response" = "n" ]; then
     echo "Abborting User Deletion!"
     return 2
    else
-    continue
+    :
   fi
    
 
-   for user in $invalidUsersArr ; do
+   for user in "${invalidUsersArr[@]}" ; do
      #echo "Deleting user: $user"
      #deluser user
-     local pass
+     :
    done
 }
 main(){
   getDistro
-  local foundUserAccounts="$(getUserAccountInformation)"
-  local unauthorizedUsers=$(checkUserAccountValidity $foundUserAccounts)
-  removeUsers $unauthorizedUsers
+  local foundUserAccounts
+  foundUserAccounts="$(getUserAccountInformation)"
+  local unauthorizedUsers
+  unauthorizedUsers=$(checkUserAccountValidity "$foundUserAccounts")
+  removeUsers "$unauthorizedUsers"
 
 
   notify "Done!!"
