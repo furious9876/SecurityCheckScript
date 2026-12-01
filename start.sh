@@ -107,18 +107,10 @@ checkUserAccountValidity(){
   while read -r foundUserData ; do
     local username
     username="$(awk -F':' '{print $1}' <<< "$foundUserData")"
-    local validUser
-    local found="false"
-    #while read -r validUser; do
-    for validUser in "${validUsers[@]}"; do
-      if [ "$validUser" = "$username" ]; then
-        found="true"
-        break
-      fi
-    done <<< "$(validUsers)"
-    if [ "$found" = "true" ] ; then
-      #don't need to do anything about it because its valid!
-      :
+    
+    if [[ $username == *"${validUsers[*]}" ]]; then
+      continue
+
     else 
       echo "$username"
     fi
