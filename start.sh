@@ -118,7 +118,7 @@ checkUserAccountValidity(){
       #don't need to do anything about it because its valid!
       :
     else 
-      echo "$username is an INVALID user!"
+      echo "$username"
     fi
   done <<< "$1"
 }
