@@ -64,11 +64,11 @@ getDistro(){
 }
 
 createSystemRestorePoint(){
-
+  local pass
 }
 
 restoreFromRestorePoint(){
-
+  local pass
 }
 
 getUserAccountInformation(){
