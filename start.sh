@@ -136,7 +136,8 @@ removeUsers(){
    invalidUsersArr=("$1")
    local response
    echo "------------------------------------------"
-   read -p "Proceed with deleting users \n ${invalidUsersArr[*]}? [Y/n]" -r response
+   IFS=$OLDDIFS
+   read -p "Proceed with deleting users \n ${invalidUsersArr[*]}? [Y/n]" -r -d '' response
    if [ "$response" = "y" ]; then
     :
    elif [ "$response" = "n" ]; then
