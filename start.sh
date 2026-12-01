@@ -147,9 +147,8 @@ removeUsers(){
    
 
    for user in "${invalidUsersArr[@]}" ; do
-     #echo "Deleting user: $user"
-     #deluser user
-     :
+     echo "Deleting user: $user"
+     deluser user
    done
 }
 main(){
