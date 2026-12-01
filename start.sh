@@ -4,9 +4,20 @@
 tempFile=$(mktemp) #to be used everywhere. No threading and files only need to persist for the duration of the local function so might as well only have one
 
 
+getHelp(){
+  if [ $# -ge 1 ] ; then
+    local pass #TODO MAKE SPECIFIC HELP FUNCTIONS
+  else
+    cat ./helpInfo.txt
+    if [ $? -ne 0 ] ; then
+      echo -e "\ESC[31mHelp text file does not exist! Try recloning/syncing the repo.\ESC[0m"
+      exit 1
+      return [1]
+    fi
+  fi
+}
+
 getDistro(){
-  
-  
   local distro="$(lsb_release -is)"
   #parse some other ways that they might input
   if [ "$distro" = "m" ] || [ "$distro" = "mint21" ] || [ "$distro" = "linuxMint" ] ; then
@@ -14,7 +25,7 @@ getDistro(){
     return [0]
   fi
 
-  if [ "$distro" = "d" ] || [ "$distro" = "deb" ] || [[ $distro == *"debian"* ]]; then
+  if [ "$distro" = "d" ] || [ "$distro" = "deb" ] || [[ "$distro" == "Debian"]]; then
     distro="debian"
     return [0]
   fi
@@ -24,12 +35,18 @@ getDistro(){
     distro="mint"
     return [0]
   fi
-
   while  [ "$distro" != "debian" ] && [ "$distro" != "mint" ] ; do
     echo "UNABLE TO AUTO DETECT DISTRO! What version of Linux are you using? ('mint' or 'debian')"
     read distro
   done
-  
+}
+
+createSystemRestorePoint(){
+
+}
+
+restoreFromRestorePoint(){
+
 }
 
 getUserAccountInformation(){
@@ -40,7 +57,6 @@ getUserAccountInformation(){
     echo $line
   done <<<"$output"
 }
-
 #$1 is list of found users in system $2 should be list of approved users
 #Exit code "2" means that the user opted out of account validity checking.
 checkUserAccountValidity(){
