@@ -42,7 +42,7 @@ getHelp(){
 getDistro(){
   local distro
   distro="$(lsb_release -is)"
-  IFS="\n"
+  IFS=$'\n'
   i=()
   for i in $distro; do
     IFS=$OLDDIFS
@@ -57,6 +57,7 @@ getDistro(){
 
   if [[ ("$distro" != "Linuxmint") && ("$distro" != "Debian" ) ]] ; then
     safeMode="true"
+    notify "Distro: $distro is not officially supported!"
     
   else
     notify "Safe mode is set to FALSE by default for $distro. Is this an OK selection? [y/n]"
@@ -157,6 +158,7 @@ main(){
   foundUserAccounts="$(getUserAccountInformation)"
   local unauthorizedUsers
   unauthorizedUsers=$(checkUserAccountValidity "$foundUserAccounts")
+  notify "Found users: $unauthorizedUsers"
   removeUsers "$unauthorizedUsers"
 
 
