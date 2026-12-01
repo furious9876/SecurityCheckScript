@@ -61,7 +61,7 @@ getDistro(){
     notify "Safe mode is set to FALSE by default for $distro. Is this an OK selection? [y/n]"
     local resp=""
     read resp
-    while [  \("$resp" != "n"\) && \("$resp" != "y"\) ] ; do
+    while [[  ("$resp" != "n") && ("$resp" != "y") ]] ; do
       read resp
     done
     if [ "$resp" = "y" ] ; then
