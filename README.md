@@ -12,8 +12,14 @@ NO AI SLOP CODE!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 I do NOT want to fix your sloppy ai code. Do not try and PR with it pls thx.
 
 TODO:
+
  auto disable guest accounts
+
  auto fix insecure passwords
+
  ~~remove unauthorized accounts~~
+
  check system updates (if user requests it)
+
  create system restore point
+ 
