@@ -98,8 +98,9 @@ getUserAccountInformation(){
 checkUserAccountValidity(){
   local line
   local validUsers
-  read -r -p "Enter all valid users seperated by a space ONLY (new line will mess everything up and I cant get it to work sry). Enter '' to skip valid user check.   " validUsers
-  if [ "$validUsers" = "" ] ; then
+  local foundUserData
+  read -r -p "Enter all valid users seperated by a space ONLY (new line will mess everything up and I cant get it to work sry). Enter '' to skip valid user check.   " -a validUsers
+  if [ "${validUsers[*]}" = "" ] ; then
     notify "Not checking for valid users!"
     return 2 #the user didn't want to check for account validity. So we are going to skip it.
   fi
@@ -108,12 +109,13 @@ checkUserAccountValidity(){
     username="$(awk -F':' '{print $1}' <<< "$foundUserData")"
     local validUser
     local found="false"
-    while read -r validUser; do
+    #while read -r validUser; do
+    for validUser in $(validUsers); do
       if [ "$validUser" = "$username" ]; then
         found="true"
         break
       fi
-    done <<< "$validUsers"
+    done <<< "$(validUsers)"
     if [ "$found" = "true" ] ; then
       #don't need to do anything about it because its valid!
       :
