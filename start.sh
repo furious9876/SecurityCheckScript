@@ -97,7 +97,7 @@ getUserAccountInformation(){
 checkUserAccountValidity(){
   local line
   local validUsers
-  read -p -r "Enter all valid users seperated by a space. Enter '' to skip valid user check.   " validUsers
+  read -r -p "Enter all valid users seperated by a space. Enter '' to skip valid user check.   " validUsers
   if [ "$validUsers" = "" ] ; then
     notify "Not checking for valid users!"
     return 2 #the user didn't want to check for account validity. So we are going to skip it.
