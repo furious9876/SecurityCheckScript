@@ -158,7 +158,8 @@ main(){
   foundUserAccounts="$(getUserAccountInformation)"
   local unauthorizedUsers
   unauthorizedUsers=$(checkUserAccountValidity "$foundUserAccounts")
-  notify "Found users: $unauthorizedUsers"
+  notify "Found users:"
+  echo "$unauthorizedUsers"
   removeUsers "$unauthorizedUsers"
 
 
