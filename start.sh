@@ -64,11 +64,11 @@ getDistro(){
 }
 
 createSystemRestorePoint(){
-
+  local pass
 }
 
 restoreFromRestorePoint(){
-
+  local pass
 }
 
 getUserAccountInformation(){
@@ -116,7 +116,7 @@ removeUsers(){
      return [2]
    fi
    invalidUsersArr=($1)
-   for user in ($invalidUsersArr) ; do
+   for user in $invalidUsersArr ; do
      deluser user
    done
 }
