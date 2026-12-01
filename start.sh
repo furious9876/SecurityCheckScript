@@ -8,21 +8,21 @@ safeMode="true" #safe mode ensures that no actual harm is done to the system
 warn(){
   if [ $# -lt 1 ] ; then
     warn "Undefined warning called!!"
-    return [0]
+    return 0
   fi
-  echo -e -n "[\ESC[31mWARN\ESC[0m] "
+  echo -e -n "[\033[31mWARN\033[0m] "
   echo "$1"
-  exit 0
+  return 0
 }
 
 notify(){
-  if [ $# -lt 1 ] ; then
+  if [[ $# -lt 1 ]] ; then
     warn "Undefined note called!!"
-    return [0]
+    return 0
   fi
-  echo -e -n "[\ESC[93mNOTE\ESC[0m] "
+  echo -e -n "[\033[93mNOTE\033[0m] "
   echo "$1"
-  exit 0
+  return 0
 }
 
 
@@ -34,20 +34,31 @@ getHelp(){
     if [ $? -ne 0 ] ; then
       warn "Help text file does not exist! Try recloning/syncing the repo."
       exit 1
-      return [1]
+      return 1
     fi
   fi
-  exit 0
 }
 
 getDistro(){
   local distro="$(lsb_release -is)"
+  IFS="\n"
+  i=()
+  for i in $(distro); do
+    IFS=$OLDDIFS
+    #i=$(i)
+    if [ $(wc -w <<< "$i") -eq 1 ] ; then
+      distro=$i
+      break
+    fi
+  done
+  #no need to handle if distro line is longer than one word bc the next if statement will handle it anyway bc all supported distros are only one word anyways
+  IFS=$OLDDIFS
 
-  if [ ["$distro" != "mint"] && [ "$distro" != "debian" ] ] ; then
+  if [[ ("$distro" != "Linuxmint") && ("$distro" != "Debian" ) ]] ; then
     safeMode="true"
     
   else
-    notify "Safe mode is set to FALSE. Is this OK? [y/n]"
+    notify "Safe mode is set to FALSE by default for $distro. Is this an OK selection? [y/n]"
     local resp=""
     read resp
     while [ [ "$resp" != "n" ] && [ "$resp" != "y" ] ] ; do
@@ -84,20 +95,22 @@ getUserAccountInformation(){
 #Exit code "2" means that the user opted out of account validity checking.
 checkUserAccountValidity(){
   local line
-  if [ [ $# -lt 2] || [ "$2" = "" ] ] ; then
-    exit 2
-    return [2] #the user didn't want to check for account validity. So we are going to skip it.
+  local validUsers
+  read -p "Enter all valid users seperated by a space. Enter '' to skip valid user check.   " validUsers
+  if [ "$validUsers" = "" ] ; then
+    notify "Not checking for valid users!"
+    return 2 #the user didn't want to check for account validity. So we are going to skip it.
   fi
   while read foundUserData ; do
     local username="$(awk -F':' '{print $1}' <<< $foundUserData)"
     local validUser
     local found="false"
     while read validUser; do
-      if [ $validUser = $username ]; then
+      if [ "$validUser" = "$username" ]; then
         found="true"
         break
       fi
-    done <<< "$2"
+    done <<< "$validUsers"
     if [ $found = "true" ] ; then
       #don't need to do anything about it because its valid!
       local pass
@@ -114,22 +127,37 @@ removeUsers(){
    #IFS=$OLDDIFS
    if [ "$safeMode" = "true" ] ; then
      warn "Safe mode enabled; no actual account deletion will occur!"
-     return [2]
+     return 2
    fi
+   
    invalidUsersArr=($1)
+   local response
+   read -p "proceed with deleting users $invalidUsersArr? [Y/n]" response
+   if [ "$response" = "y" ]; then
+    break
+   elif ["$response" = "n"]; then
+    echo "Abborting User Deletion!"
+    return 2
+   else
+    continue
+  fi
+   
+
    for user in $invalidUsersArr ; do
-     deluser user
+     #echo "Deleting user: $user"
+     #deluser user
+     local pass
    done
 }
-
 main(){
   getDistro
   local foundUserAccounts="$(getUserAccountInformation)"
-  echo "Enter all valid users seperated by a space. Enter '' to skip valid user check"
-  local validUsers
-  read validUsers
-  local unauthorizedUsers=checkUserAccountValidity $foundUserAccounts $validUsers
+  local unauthorizedUsers=$(checkUserAccountValidity $foundUserAccounts)
   removeUsers $unauthorizedUsers
+
+
+  notify "Done!!"
+  exit 0
 }
 
 
