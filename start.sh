@@ -110,7 +110,7 @@ checkUserAccountValidity(){
     local validUser
     local found="false"
     #while read -r validUser; do
-    for validUser in $(validUsers); do
+    for validUser in "${validUsers[@]}"; do
       if [ "$validUser" = "$username" ]; then
         found="true"
         break
