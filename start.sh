@@ -66,14 +66,7 @@ checkUserAccountValidity(){
     else 
       echo "$username is an INVALID user!"
     fi
-    
-    #if [ echo $2 | grep $username ] ; then
-    #  echo $line
-    #fi
   done <<< "$1"
-  #if [ (awk -F':' '{print $1}' $tempFile) ] ; then
-
-  #fi
 }
 
 main(){
