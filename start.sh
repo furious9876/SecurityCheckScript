@@ -28,7 +28,7 @@ notify(){
 askYN(){
   
   local resp=" "
-  while [ \( "$resp" != "y" \) && \( "$resp" != "y" \) ] ; do
+  while [ \( "$resp" != "y" \) && \( "$resp" != "n" \) ] ; do
     read -p "[\033[96mQUESTION\033[0m] $1 [Y/n]" -r resp
   done
   if [ "$#" =  "2" ] ; then
