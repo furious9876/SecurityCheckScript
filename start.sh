@@ -10,8 +10,8 @@ warn(){
     warn "Undefined warning called!!"
     return 0
   fi
-  echo -e -n "[\033[31mWARN\033[0m] "
-  echo "$1"
+  printf -e -n "[\033[31mWARN\033[0m] "
+  printf "$1"
   return 0
 }
 
@@ -20,9 +20,22 @@ notify(){
     warn "Undefined note called!!"
     return 0
   fi
-  echo -e -n "[\033[93mNOTE\033[0m] "
-  echo "$1"
+  printf "[\033[93mNOTE\033[0m] "
+  printf "$1"
   return 0
+}
+
+askYN(){
+  
+  local resp=" "
+  while [ \( "$resp" != "y" \) && \( "$resp" != "y" \) ] ; do
+    read -p "[\033[96mQUESTION\033[0m] $1 [Y/n]" -r resp
+  done
+  if [ "$#" =  "2" ] ; then
+    $2=resp
+  else
+    echo resp
+  fi
 }
 
 
@@ -57,19 +70,13 @@ getDistro(){
 
   if [[ ("$distro" != "Linuxmint") && ("$distro" != "Debian" ) ]] ; then
     safeMode="true"
-    notify "Distro: $distro is not officially supported!"
+    notify "Distro: $distro is not officially supported! Safemode is forced ON!"
     
   else
-    notify "Safe mode is set to FALSE by default for $distro. Is this an OK selection? [y/n]"
-    local resp=""
-    read -r resp
-    while [[  ("$resp" != "n") && ("$resp" != "y") ]] ; do
-      read -r resp
-    done
-    if [ "$resp" = "y" ] ; then
+    if [ "$(askYN "Safe mode is set to FALSE by default for $distro. Is this an OK selection?")" = "y" ] ; then
       notify "Safe mode is set to FALSE"
       safeMode="false"
-    elif [ "$resp" = "n" ] ; then
+    else
       notify "Changing safe mode to TRUE"
       safeMode="true"
     fi
@@ -133,21 +140,19 @@ removeUsers(){
    local response
    echo "------------------------------------------"
    IFS=$OLDDIFS
-   read -p "Proceed with deleting users \n ${invalidUsersArr[*]}? [Y/n]" -r response
-   if [ "$response" = "y" ]; then
-    :
-   elif [ "$response" = "n" ]; then
-    echo "Abborting User Deletion!"
-    return 2
+   if [ "$(askYN "Proceed with deleting users \n ${invalidUsersArr[*]}? [Y/n]")" = "y" ]; then
+    notify "Proceding with User deletion!"
    else
-    :
-  fi
+    notify "Abborting User Deletion!"
+    return 2
+   fi
    
 
    for user in "${invalidUsersArr[@]}" ; do
      echo "Deleting user: $user"
      deluser user
    done
+   return 0
 }
 main(){
   getDistro
