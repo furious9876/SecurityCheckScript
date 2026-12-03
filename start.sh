@@ -2,7 +2,8 @@
 
 
 #tempFile=$(mktemp) #to be used everywhere. No threading and files only need to persist for the duration of the local function so might as well only have one
-safeMode="true" #safe mode ensures that no actual harm is done to the system
+safeMode=true #safe mode ensures that no actual harm is done to the system
+silent=false
 MAINFOLDER=$(pwd)
 
 warn(){
@@ -19,7 +20,7 @@ notify(){
     warn "Undefined note called!!"
     return 0
   fi
-  echo -e "[\033[93mNOTE\033[0m] $1" >&2
+  [ ! $silent ] && echo -e "[\033[93mNOTE\033[0m] $1" >&2
   return 0
 }
 
@@ -68,16 +69,16 @@ getDistro(){
   IFS=$OLDDIFS
 
   if [[ ("$distro" != "Linuxmint") && ("$distro" != "Debian" ) ]] ; then
-    safeMode="true"
+    safeMode=true
     notify "Distro: $distro is not officially supported! Safemode is forced ON!"
     
   else
     if [ "$(askYN "Safe mode is set to FALSE by default for $distro. Is this an OK selection?")" = "y" ] ; then
       notify "Safe mode is set to FALSE"
-      safeMode="false"
+      safeMode=false
     else
       notify "Changing safe mode to TRUE"
-      safeMode="true"
+      safeMode=true
     fi
     
   fi
@@ -131,7 +132,7 @@ checkUserAccountValidity(){
 removeUsers(){
    #uncomment if needed
    #IFS=$OLDDIFS
-   if [ "$safeMode" = "true" ] ; then
+   if [ $safeMode = true ] ; then
      warn "Safe mode enabled; no actual account deletion will occur!"
      return 2
    fi
@@ -180,6 +181,10 @@ while getopts "hs" op; do
   case $op in
     h)
       getHelp
+    ;;
+    s)
+      warn "Silent mode enabled. All NOTEs will be silenced, but WARNs will STILL APPEAR"
+      silent=true
     ;;
     *)
       warn "Invalid option/flag! Please run '-h' for help!"
