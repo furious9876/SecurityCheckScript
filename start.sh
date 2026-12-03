@@ -33,7 +33,7 @@ askYN(){
   done
   if [ "$#" =  "2" ] ; then
     local -n r=$2
-    r="$resp"
+    r="$resp" #ignore shellCheck error
   else
     echo "$resp"
   fi
