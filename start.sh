@@ -10,8 +10,7 @@ warn(){
     warn "Undefined warning called!!"
     return 0
   fi
-  printf -e -n "[\033[31mWARN\033[0m] "
-  printf "$1"
+  echo -e "[\033[31mWARN\033[0m] $1" >&2
   return 0
 }
 
@@ -20,24 +19,24 @@ notify(){
     warn "Undefined note called!!"
     return 0
   fi
-  printf "[\033[93mNOTE\033[0m] "
-  printf "$1"
+  echo -e "[\033[93mNOTE\033[0m] $1" >&2
   return 0
 }
 
 askYN(){
   
   local resp=" "
-  while [ \( "$resp" != "y" \) && \( "$resp" != "n" \) ] ; do
-    read -p "[\033[96mQUESTION\033[0m] $1 [Y/n]" -r resp
+  while [ "$resp" != "y" ] && [ "$resp" != "n" ] ; do
+    echo -e -n "[\033[96mQUESTION\033[0m] $1 [Y/n] " >&2
+    read -r resp
   done
   if [ "$#" =  "2" ] ; then
-    $2=resp
+    local -n r="$2"
+    r="$resp"
   else
-    echo resp
+    echo "$resp"
   fi
 }
-
 
 getHelp(){
   if [ $# -ge 1 ] ; then
@@ -98,7 +97,7 @@ getUserAccountInformation(){
   output=$(awk -F':' '{if($3 >= 1000 && $1 != "nobody") print $0}' /etc/passwd)
   while read -r line; do
     echo "$line"
-    printf "$line"
+    #printf "$line"
   done <<<"$output"
 }
 #$1 is list of found users in system $2 should be list of approved users
@@ -108,9 +107,10 @@ checkUserAccountValidity(){
   local validUsers
   local foundUserData
   IFS=$OLDDIFS
-  read -r -p "Enter all valid users seperated by a space ONLY (new line will mess everything up and I cant get it to work sry). Enter '' to skip valid user check.   " -a validUsers
+  echo -e "[\033[96mQUESTION\033[0m] Enter all valid users seperated by a space ONLY (new line will mess everything up and I cant get it to work sry). Enter '' to skip valid user check.   " >&2
+  read -ra validUsers
   if [ "${validUsers[*]}" = "" ] ; then
-    notify "Not checking for valid users!"
+    notify "  Users has requested no checking for valid users!"
     return 2 #the user didn't want to check for account validity. So we are going to skip it.
   fi
   while read -r -d ' ' foundUserData ; do
@@ -138,7 +138,7 @@ removeUsers(){
    
    invalidUsersArr=("$1")
    local response
-   echo "------------------------------------------"
+   echo "------------------------------------------" >&2
    IFS=$OLDDIFS
    if [ "$(askYN "Proceed with deleting users \n ${invalidUsersArr[*]}? [Y/n]")" = "y" ]; then
     notify "Proceding with User deletion!"
@@ -149,7 +149,7 @@ removeUsers(){
    
 
    for user in "${invalidUsersArr[@]}" ; do
-     echo "Deleting user: $user"
+     echo "Deleting user: $user" >&2
      deluser user
    done
    return 0
@@ -166,14 +166,15 @@ main(){
   foundUserAccounts="$(getUserAccountInformation)"
   local unauthorizedUsers
   unauthorizedUsers=$(checkUserAccountValidity "$foundUserAccounts")
-  notify "Found UNAUTHORIZED users:"
-  echo "$unauthorizedUsers"
+  #notify "Found UNAUTHORIZED users:"
+  #echo "$unauthorizedUsers"
   removeUsers "$unauthorizedUsers"
 
 
   notify "Done!!"
   exit 0
 }
+
 
 
 
