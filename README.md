@@ -12,6 +12,7 @@ NO AI SLOP CODE!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 I do NOT want to fix your sloppy ai code. Do not try and PR with it pls thx.
 
 TODO:
+ add program options with flags
 
  auto disable guest accounts
 
@@ -20,6 +21,8 @@ TODO:
  ~~remove unauthorized accounts~~
 
  check system updates (if user requests it)
+
+ check running/not running sytem services
 
  create system restore point
  
