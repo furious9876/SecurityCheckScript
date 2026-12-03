@@ -3,7 +3,7 @@
 
 #tempFile=$(mktemp) #to be used everywhere. No threading and files only need to persist for the duration of the local function so might as well only have one
 safeMode="true" #safe mode ensures that no actual harm is done to the system
-
+MAINFOLDER=$(pwd)
 
 warn(){
   if [ $# -lt 1 ] ; then
@@ -31,7 +31,7 @@ askYN(){
     read -r resp
   done
   if [ "$#" =  "2" ] ; then
-    local -n r="$2"
+    local -n r=$2
     r="$resp"
   else
     echo "$resp"
@@ -39,16 +39,16 @@ askYN(){
 }
 
 getHelp(){
-  if [ $# -ge 1 ] ; then
-    : #TODO MAKE SPECIFIC HELP FUNCTIONS
-  else
-    cat ./helpInfo.txt
-    if [ $? -ne 0 ] ; then
-      warn "Help text file does not exist! Try recloning/syncing the repo."
-      exit 1
-      return 1
-    fi
+  #if [ $# -ge 1 ] ; then
+  #   : #TODO MAKE SPECIFIC HELP FUNCTIONS
+  #else
+    
+  if ! cat "$MAINFOLDER/help.txt" ; then
+    warn "Help text file does not exist! Try recloning/syncing the repo."
+    exit 1
   fi
+  exit 0
+ #fi
 }
 
 getDistro(){
@@ -176,6 +176,16 @@ main(){
 }
 
 
+while getopts "hs" op; do
+  case $op in
+    h)
+      getHelp
+    ;;
+    *)
+      warn "Invalid option/flag! Please run '-h' for help!"
+    ;;
+  esac
+done
 
 
 main
