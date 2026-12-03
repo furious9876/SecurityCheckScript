@@ -154,6 +154,12 @@ removeUsers(){
    done
    return 0
 }
+
+changePasswords(){
+ :
+
+}
+
 main(){
   getDistro
   local foundUserAccounts
