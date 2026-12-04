@@ -32,15 +32,11 @@ TODO: (in general order of importance)
 
  3. block chromium popups and redirects
 
- ~~add program options with flags~~
-
  4. check if users should be requested to change password on next login
 
- 5. unadmin users that shouldn't have it
+ 5. un-admin users that shouldn't have it
 
  6. auto disable guest accounts 
-
- ~~remove unauthorized accounts~~
 
  7. check system updates (if user requests it)
 
@@ -51,4 +47,12 @@ TODO: (in general order of importance)
  10. check running/not running system services
 
  11. create system restore point
+
+ 12. Split files so everything isnt in just start.sh
+
+
+DONE:
+
+ ~~remove unauthorized accounts~~
  
+ ~~add program options with flags~~ 
