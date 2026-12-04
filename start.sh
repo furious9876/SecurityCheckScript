@@ -150,7 +150,7 @@ checkUserAccountValidity(){
   local foundUserData
   foundUserData="$(awk -F':' '{print $1}' <<< "$1")"
   IFS=$OLDDIFS
-  echo -e "[\033[96mQUESTION\033[0m] Enter all valid users seperated by a space ONLY (new line will mess everything up and I cant get it to work sry). Enter '' to skip valid user check.   " >&2
+  echo -e "[\033[96mQUESTION\033[0m] Enter all valid \033[34mADMIN\033[0m users seperated by a space ONLY. Enter '' to skip valid user check.   " >&2
   read -ra validUsers
   if [ "${validUsers[*]}" = "" ] ; then
     notify "Users has requested no checking for valid users!"
