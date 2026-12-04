@@ -152,7 +152,7 @@ checkUserAccountValidity(){
     local username
     username="$(awk -F':' '{print $1}' <<< "$foundUserData")"
     #echo "$foundUserData" >&2
-    if [[ $username == *"${validUsers[*]}" ]]; then
+    if [[ $username == *"${validUsers[*]}"* ]]; then
       continue
 
     else 
