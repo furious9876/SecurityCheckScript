@@ -103,7 +103,7 @@ getDistro(){
     safeMode=true
     notify "Distro: $distro is not officially supported! Safemode is ON!"
     if ! $forceSafeMode ; then
-     (! askYN "Do you want to STAY ON safeMode?")  && note "switching to safeMode = false!" && safeMode=false
+     ! askYN "Do you want to STAY ON safeMode?"  && notify "switching to safeMode = false!" && safeMode=false
     fi
   else
     if ! $forceSafeMode ; then
