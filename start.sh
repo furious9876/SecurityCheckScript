@@ -152,13 +152,14 @@ checkUserAccountValidity(){
     notify "Users has requested no checking for valid users!"
     return 2 #the user didn't want to check for account validity. So we are going to skip it.
   fi
-  $debug && echo "valid users: ${validUsers[*]}" >&2
+  ($debug) && echo "Valid users: ${validUsers[*]}" >&2
   while read -r -d ' ' foundUserData ; do
     local username
     username="$(awk -F':' '{print $1}' <<< "$foundUserData")"
     #echo "$foundUserData" >&2
     
-    if [[ $username == *"${validUsers[*]}"* ]]; then
+    #if [[ $username == *"${validUsers[*]}"* ]]; then
+    if grep -q ignoreThisVariableItsUselessButNeeded <<<"${validUsers[*]}" ; then
       echo -e "[\033[32mVALID\033[0m] $username" >&2
 
     else 
