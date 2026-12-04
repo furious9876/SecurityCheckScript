@@ -1,28 +1,54 @@
 # SecurityCheckScript
 Automates the process of checking certain security concerns of a Unix System
 
+This was developed for the CyberPatriots competition. If you are not on MY team then do NOT use (or attempt to contribute to) this script; using this script is a VIOLATION OF THE CYBER PATRIOT RULES. You have been warned.
+
 BE CAREFULL not to run this on something that you DIDN'T INTENDED to mess with/make use of the script on. (This is mainly directed towards devs)
 
-Run by running 
+Run by running:
+
 ```
-sudo bash ./start.sh
+sudo bash ./start.sh [options]
 ```
+
+Get help by running:
+
+```
+bash ./start.sh -h
+```
+
+To devs looking to PR the project:
 
 NO AI SLOP CODE!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
 I do NOT want to fix your sloppy ai code. Do not try and PR with it pls thx.
 
-TODO:
+
+TODO: (in general order of importance)
+
+ 1. IMPORTANT!!: switch the userCheck process to have check for admins and a seperate one for normalUsers to ensure that only the proper people have admin
+
+ 2. check status of Uncomplicated Firewall Protection
+
+ 3. block chromium popups and redirects
+
  ~~add program options with flags~~
 
- auto disable guest accounts
+ 4. check if users should be requested to change password on next login
 
- auto fix insecure passwords
+ 5. unadmin users that shouldn't have it
+
+ 6. auto disable guest accounts 
 
  ~~remove unauthorized accounts~~
 
- check system updates (if user requests it)
+ 7. check system updates (if user requests it)
 
- check running/not running sytem services
+ 8. check SSH
 
- create system restore point
+ 9. auto fix insecure passwords //might have to be done manually lest a person need to enter all user passwords manually
+ 
+ 10. check running/not running system services
+
+ 11. create system restore point
  
