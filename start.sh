@@ -4,6 +4,7 @@ safeMode=true #safe mode ensures that no actual harm is done to the system
 forceSafeMode=false #set to true if user passes -s to the program
 distrobution="null"
 quiet=false
+debug=false
 MAINFOLDER=$(pwd)
 
 warn(){
@@ -60,7 +61,7 @@ getHelp(){
 
 #Input "$@" to get all perrams. Will process script parameter denoted with '-'
 processFlags(){
-  while getopts "hqs" op; do
+  while getopts "hqsd" op; do
     case $op in
       h)
         getHelp
@@ -74,6 +75,9 @@ processFlags(){
         [ "$EUID" -eq 0 ] && warn "Running is safemode despite being in ROOT is NOT advised!"
         safeMode=true
         forceSafeMode=true
+      ;;
+      d)
+        debug=true
       ;;
       *)
         warn "Invalid option/flag! Please run '-h' for help!"
@@ -148,16 +152,17 @@ checkUserAccountValidity(){
     notify "Users has requested no checking for valid users!"
     return 2 #the user didn't want to check for account validity. So we are going to skip it.
   fi
-  while read -r foundUserData ; do
+  $debug && echo "valid users: ${validUsers[*]}" >&2
+  while read -r -d ' ' foundUserData ; do
     local username
     username="$(awk -F':' '{print $1}' <<< "$foundUserData")"
     #echo "$foundUserData" >&2
-    echo "valid users: ${validUsers[*]}" >&2
+    
     if [[ $username == *"${validUsers[*]}"* ]]; then
-      echo -e "[\033[32mVALID]\033[0m $username" >&2
+      echo -e "[\033[32mVALID\033[0m] $username" >&2
 
     else 
-      echo -e "[\033[31mINVALID]\033[0m $username" >&2
+      echo -e "[\033[31mINVALID\033[0m] $username" >&2
       echo "$username"
     fi
   done <<< "$1"
