@@ -3,7 +3,9 @@
 
 #tempFile=$(mktemp) #to be used everywhere. No threading and files only need to persist for the duration of the local function so might as well only have one
 safeMode=true #safe mode ensures that no actual harm is done to the system
-silent=false
+forceSafeMode=false #set to true if user passes -s to the program
+distrobution="null"
+quiet=false
 MAINFOLDER=$(pwd)
 
 warn(){
@@ -20,7 +22,7 @@ notify(){
     warn "Undefined note called!!"
     return 0
   fi
-  [ ! $silent ] && echo -e "[\033[93mNOTE\033[0m] $1" >&2
+  [ ! $quiet ] && echo -e "[\033[93mNOTE\033[0m] $1" >&2
   return 0
 }
 
@@ -33,10 +35,11 @@ askYN(){
   done
   if [ "$#" =  "2" ] ; then
     local -n r=$2
-    r="$resp" #ignore shellCheck error
+    r="$resp"
   else
     echo "$resp"
   fi
+  return 1
 }
 
 getHelp(){
@@ -52,6 +55,31 @@ getHelp(){
  #fi
 }
 
+#Input "$@" to get all perrams. Will process script parameter denoted with '-'
+processFlags(){
+  while getopts "hqs" op; do
+    case $op in
+      h)
+        getHelp
+      ;;
+      q)
+        warn "quiet mode enabled. All NOTEs will be silenced, but WARNs will STILL APPEAR"
+        quiet=true
+      ;;
+      s)
+        note "Enabling safeMode! No system changes will be made!"
+        [ "$EUID" -eq 0 ] && warn "Running is safemode despite being in ROOT is NOT advised!"
+        safeMode=true
+        forceSafeMode=true
+      ;;
+      *)
+        warn "Invalid option/flag! Please run '-h' for help!"
+      ;;
+    esac
+  done
+  return 0
+}
+
 getDistro(){
   local distro
   distro="$(lsb_release -is)"
@@ -60,7 +88,7 @@ getDistro(){
   for i in $distro; do
     IFS=$OLDDIFS
     #i=$(i)
-    if [ "$(wc -w <<< "$i")" -eq 1 ] ; then
+    if [ "$(wc -w <<< "$i")" -eq 1 ] ; then #sometimes an error is also produced in the output of the lsb_release command and still echos distrobution, but distrobution is always one line so we only capture that line.
       distro=$i
       break
     fi
@@ -70,17 +98,20 @@ getDistro(){
 
   if [[ ("$distro" != "Linuxmint") && ("$distro" != "Debian" ) ]] ; then
     safeMode=true
-    notify "Distro: $distro is not officially supported! Safemode is forced ON!"
-    
-  else
-    if [ "$(askYN "Safe mode is set to FALSE by default for $distro. Is this an OK selection?")" = "y" ] ; then
-      notify "Safe mode is set to FALSE"
-      safeMode=false
-    else
-      notify "Changing safe mode to TRUE"
-      safeMode=true
+    notify "Distro: $distro is not officially supported! Safemode is ON!"
+    if [ ! $forceSafeMode ] ; then
+     (! askYN "Do you want to STAY ON safeMode?")  && note "switching to safeMode = false!" && safeMode=false
     fi
-    
+  else
+    if [ ! $forceSafeMode ] ; then
+      if [ "$(askYN "Safe mode is set to FALSE by default for $distro. Is this an OK selection?")" = "y" ] ; then
+        notify "Safe mode is set to FALSE"
+        safeMode=false
+      else
+        notify "Changing safe mode to TRUE"
+        safeMode=true
+      fi
+    fi
   fi
 }
 
@@ -157,11 +188,18 @@ removeUsers(){
 }
 
 changePasswords(){
- :
+  userAccounts="$1"
+  local account
+  while read -r -d ' ' account ; do
+    #sudo passwd $account
+    :
+  done <<< "$userAccounts"
 
 }
 
 main(){
+  processFlags "$@"
+  
   getDistro
   local foundUserAccounts
   foundUserAccounts="$(getUserAccountInformation)"
@@ -177,20 +215,6 @@ main(){
 }
 
 
-while getopts "hs" op; do
-  case $op in
-    h)
-      getHelp
-    ;;
-    s)
-      warn "Silent mode enabled. All NOTEs will be silenced, but WARNs will STILL APPEAR"
-      silent=true
-    ;;
-    *)
-      warn "Invalid option/flag! Please run '-h' for help!"
-    ;;
-  esac
-done
 
 
-main
+main "#@"
