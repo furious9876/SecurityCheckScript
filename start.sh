@@ -163,7 +163,7 @@ checkUserAccountValidity(){
     echo "meow meow meow $foundUserData" >&2
     
     #if [[ $username == *"${validUsers[*]}"* ]]; then
-    if grep -q ignoreThisVariableItsUselessButNeeded <<<"${validUsers[*]}" ; then
+    if grep -q "$username" <<<"${validUsers[*]}" ; then
       echo -e "[\033[32mVALID\033[0m] $username" >&2
 
     else 
