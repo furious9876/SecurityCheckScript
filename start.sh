@@ -72,7 +72,7 @@ processFlags(){
         quiet=true
       ;;
       s)
-        note "Enabling safeMode! No system changes will be made!"
+        notify "Enabling safeMode! No system changes will be made!"
         [ "$EUID" -eq 0 ] && warn "Running is safemode despite being in ROOT is NOT advised!"
         safeMode=true
         forceSafeMode=true
