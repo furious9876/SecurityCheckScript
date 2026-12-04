@@ -1,7 +1,5 @@
 #!/bin/bash
 
-
-#tempFile=$(mktemp) #to be used everywhere. No threading and files only need to persist for the duration of the local function so might as well only have one
 safeMode=true #safe mode ensures that no actual harm is done to the system
 forceSafeMode=false #set to true if user passes -s to the program
 distrobution="null"
@@ -104,11 +102,11 @@ getDistro(){
   if [[ ("$distro" != "Linuxmint") && ("$distro" != "Debian" ) ]] ; then
     safeMode=true
     notify "Distro: $distro is not officially supported! Safemode is ON!"
-    if [ ! $forceSafeMode ] ; then
+    if ! $forceSafeMode ; then
      (! askYN "Do you want to STAY ON safeMode?")  && note "switching to safeMode = false!" && safeMode=false
     fi
   else
-    if [ ! $forceSafeMode ] ; then
+    if ! $forceSafeMode ; then
       if askYN "Safe mode is set to FALSE by default for $distro. Is this an OK selection?" ; then
         notify "Safe mode is set to FALSE"
         safeMode=false
