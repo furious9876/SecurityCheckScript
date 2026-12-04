@@ -157,9 +157,9 @@ checkUserAccountValidity(){
     return 2 #the user didn't want to check for account validity. So we are going to skip it.
   fi
   ($debug) && echo "Valid users: ${validUsers[*]}" >&2 && echo -e "\n $1" >&2
-  while read -r foundUserData ; do
+  while read -r username ; do
   #for foundUserData in $1 ; do
-    local username="$foundUserData"
+    #local username="$foundUserData"
     #username="$(awk -F':' '{print $1}' <<< "$foundUserData")"
     echo "meow meow meow $foundUserData" >&2
     
@@ -171,7 +171,7 @@ checkUserAccountValidity(){
       echo -e "[\033[31mINVALID\033[0m] $username" >&2
       echo "$username"
     fi
-  done <<< "$1"
+  done <<< "$foundUserData"
 }
 
 
