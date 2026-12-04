@@ -148,6 +148,7 @@ checkUserAccountValidity(){
   local line
   local validUsers
   local foundUserData
+  foundUserData="$(awk -F':' '{print $1}' <<< "$1")"
   IFS=$OLDDIFS
   echo -e "[\033[96mQUESTION\033[0m] Enter all valid users seperated by a space ONLY (new line will mess everything up and I cant get it to work sry). Enter '' to skip valid user check.   " >&2
   read -ra validUsers
@@ -158,8 +159,8 @@ checkUserAccountValidity(){
   ($debug) && echo "Valid users: ${validUsers[*]}" >&2 && echo -e "\n $1" >&2
   #while read -r -d ' ' foundUserData ; do
   for foundUserData in $1 ; do
-    local username
-    username="$(awk -F':' '{print $1}' <<< "$foundUserData")"
+    local username = foundUserData
+    #username="$(awk -F':' '{print $1}' <<< "$foundUserData")"
     echo "meow meow meow $foundUserData" >&2
     
     #if [[ $username == *"${validUsers[*]}"* ]]; then
