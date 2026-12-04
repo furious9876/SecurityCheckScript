@@ -129,7 +129,7 @@ restoreFromRestorePoint(){
 getUserAccountInformation(){
   local line
   local output
-  output=$(awk -F':' '{if($3 >= 1000 && $1 != "nobody") print $0}' /etc/passwd)
+  output="$(awk -F':' '{if($3 >= 1000 && $1 != "nobody") print $0}' /etc/passwd)"
   while read -r line; do
     echo "$line"
     #printf "$line"
@@ -145,13 +145,13 @@ checkUserAccountValidity(){
   echo -e "[\033[96mQUESTION\033[0m] Enter all valid users seperated by a space ONLY (new line will mess everything up and I cant get it to work sry). Enter '' to skip valid user check.   " >&2
   read -ra validUsers
   if [ "${validUsers[*]}" = "" ] ; then
-    notify "  Users has requested no checking for valid users!"
+    notify "Users has requested no checking for valid users!"
     return 2 #the user didn't want to check for account validity. So we are going to skip it.
   fi
-  while read -r -d ' ' foundUserData ; do
+  while read -r foundUserData ; do
     local username
     username="$(awk -F':' '{print $1}' <<< "$foundUserData")"
-    echo "$username" >&2
+    #echo "$foundUserData" >&2
     if [[ $username == *"${validUsers[*]}" ]]; then
       continue
 
@@ -175,7 +175,7 @@ removeUsers(){
    local response
    echo "------------------------------------------" >&2
    IFS=$OLDDIFS
-   if [ "$(askYN "Proceed with deleting users \n ${invalidUsersArr[*]}? [Y/n]")" = "y" ]; then
+   if askYN "Proceed with deleting users? \n{\n \033[31m${invalidUsersArr[*]}\033[0m\n}\n" ; then
     notify "Proceding with User deletion!"
    else
     notify "Abborting User Deletion!"
@@ -202,15 +202,22 @@ changePasswords(){
 
 main(){
   processFlags "$@"
+  [ "$EUID" -ne 0 ] && notify "Program is \033[31mnot\033[0m being run as root. Expect many things such as user deletion and password management to not work!"
   
   getDistro
+  
+  
+  
   local foundUserAccounts
   foundUserAccounts="$(getUserAccountInformation)"
   local unauthorizedUsers
-  unauthorizedUsers=$(checkUserAccountValidity "$foundUserAccounts")
+  unauthorizedUsers="$(checkUserAccountValidity "$foundUserAccounts")"
   #notify "Found UNAUTHORIZED users:"
   #echo "$unauthorizedUsers"
-  removeUsers "$unauthorizedUsers"
+  if [ "$?" -ne 2 ] ; then #this'd be 2 if checkUserAccountValidity failed bc user abstained from validity check
+    removeUsers "$unauthorizedUsers"
+  fi
+  
 
 
   notify "Done!!"
