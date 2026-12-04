@@ -22,7 +22,7 @@ notify(){
     warn "Undefined note called!!"
     return 0
   fi
-  [ ! $quiet ] && echo -e "[\033[93mNOTE\033[0m] $1" >&2
+  ! $quiet && echo -e "[\033[93mNOTE\033[0m] $1" >&2
   return 0
 }
 
@@ -33,13 +33,18 @@ askYN(){
     echo -e -n "[\033[96mQUESTION\033[0m] $1 [Y/n] " >&2
     read -r resp
   done
-  if [ "$#" =  "2" ] ; then
-    local -n r=$2
-    r="$resp"
+
+  #if [ "$#" =  "2" ] ; then
+  #  local -n r=$2
+  #  r="$resp"
+  #else
+  #  echo "$resp"
+  #fi
+  if [ "$resp" = "y" ] ; then
+    true
   else
-    echo "$resp"
+    false
   fi
-  return 1
 }
 
 getHelp(){
@@ -104,7 +109,7 @@ getDistro(){
     fi
   else
     if [ ! $forceSafeMode ] ; then
-      if [ "$(askYN "Safe mode is set to FALSE by default for $distro. Is this an OK selection?")" = "y" ] ; then
+      if askYN "Safe mode is set to FALSE by default for $distro. Is this an OK selection?" ; then
         notify "Safe mode is set to FALSE"
         safeMode=false
       else
@@ -217,4 +222,4 @@ main(){
 
 
 
-main "#@"
+main "$@"
