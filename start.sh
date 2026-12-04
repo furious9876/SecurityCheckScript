@@ -147,7 +147,7 @@ getUserAccountInformation(){
 checkUserAccountValidity(){
   local line
   local validUsers
-  local foundInvalidUserData
+  local foundUserData
   IFS=$OLDDIFS
   echo -e "[\033[96mQUESTION\033[0m] Enter all valid users seperated by a space ONLY (new line will mess everything up and I cant get it to work sry). Enter '' to skip valid user check.   " >&2
   read -ra validUsers
@@ -155,21 +155,22 @@ checkUserAccountValidity(){
     notify "Users has requested no checking for valid users!"
     return 2 #the user didn't want to check for account validity. So we are going to skip it.
   fi
-  ($debug) && echo "Valid users: ${validUsers[*]}" >&2 && echo -e "\n $1"
-  while read -r -d ' ' foundInvalidUserData ; do
-    local invalidUsername
-    invalidUsername="$(awk -F':' '{print $1}' <<< "$foundInvalidUserData")"
-    #echo "$foundUserData" >&2
+  ($debug) && echo "Valid users: ${validUsers[*]}" >&2 && echo -e "\n $1" >&2
+  #while read -r -d ' ' foundUserData ; do
+  for foundUserData in $1 ; do
+    local username
+    username="$(awk -F':' '{print $1}' <<< "$foundUserData")"
+    echo "meow meow meow $foundUserData" >&2
     
     #if [[ $username == *"${validUsers[*]}"* ]]; then
     if grep -q ignoreThisVariableItsUselessButNeeded <<<"${validUsers[*]}" ; then
-      echo -e "[\033[32mVALID\033[0m] $invalidUsername" >&2
+      echo -e "[\033[32mVALID\033[0m] $username" >&2
 
     else 
-      echo -e "[\033[31mINVALID\033[0m] $invalidUsername" >&2
-      echo "$invalidUsername"
+      echo -e "[\033[31mINVALID\033[0m] $username" >&2
+      echo "$username"
     fi
-  done <<< "$1"
+  done # <<< "$1"
 }
 
 
