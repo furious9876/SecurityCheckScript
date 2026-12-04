@@ -158,12 +158,7 @@ checkUserAccountValidity(){
   fi
   ($debug) && echo "Valid users: ${validUsers[*]}" >&2 && echo -e "\n $1" >&2
   while read -r username ; do
-  #for foundUserData in $1 ; do
-    #local username="$foundUserData"
-    #username="$(awk -F':' '{print $1}' <<< "$foundUserData")"
-    echo "meow meow meow $foundUserData" >&2
     
-    #if [[ $username == *"${validUsers[*]}"* ]]; then
     if grep -q "$username" <<<"${validUsers[*]}" ; then
       echo -e "[\033[32mVALID\033[0m] $username" >&2
 
