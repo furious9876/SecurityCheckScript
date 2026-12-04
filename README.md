@@ -52,5 +52,7 @@ TODO: (in general order of importance)
 
 
 DONE:
+
  ~~remove unauthorized accounts~~
+ 
  ~~add program options with flags~~ 
