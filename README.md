@@ -48,7 +48,11 @@ TODO: (in general order of importance)
 
  11. create system restore point
 
- 12. Split files so everything isnt in just start.sh
+ 12. fill out help file
+
+ 13. add dev contribution rules/info
+
+ 14. Split files so everything isnt in just start.sh
 
 
 DONE:
