@@ -2,7 +2,6 @@
 
 safeMode=true #safe mode ensures that no actual harm is done to the system
 forceSafeMode=false #set to true if user passes -s to the program
-distrobution="null"
 quiet=false
 debug=false
 MAINFOLDER=$(pwd)
@@ -42,13 +41,6 @@ askYN(){
     echo -e -n "[\033[96mQUESTION\033[0m] $1 [Y/n] " >&2
     read -r resp
   done
-
-  #if [ "$#" =  "2" ] ; then
-  #  local -n r=$2
-  #  r="$resp"
-  #else
-  #  echo "$resp"
-  #fi
   if [ "$resp" = "y" ] ; then
     true
   else
@@ -97,38 +89,36 @@ processFlags(){
   return 0
 }
 #----------actuall script stuff beyond this line-----------
-getDistro(){
-  local distro
-  distro="$(lsb_release -is)"
-  IFS=$'\n'
-  i=()
-  for i in $distro; do
-    IFS=$OLDDIFS
-    #i=$(i)
-    if [ "$(wc -w <<< "$i")" -eq 1 ] ; then #sometimes an error is also produced in the output of the lsb_release command and still echos distrobution, but distrobution is always one line so we only capture that line.
-      distro=$i
-      break
-    fi
-  done
-  #no need to handle if distro line is longer than one word bc the next if statement will handle it anyway bc all supported distros are only one word anyways
-  IFS=$OLDDIFS
+#checks if a the script should run in safe mode
+checkDistroRules(){
+  source /etc/os-release
 
-  if [[ ("$distro" != "Linuxmint") && ("$distro" != "Debian" ) ]] ; then
+  notify "OS detected: $ID"
+  if [[ $ID == debian && $VERSION_CODENAME == bookworm ]] ; then
+    ! $forceSafeMode && safeMode=false
+  elif  [[ $ID == linuxmint && $VERSION_ID == 21* ]] ; then 
+    ! $forceSafeMode && safeMode=false 
+    
+  else
     safeMode=true
-    notify "Distro: $distro is not officially supported! Safemode is ON!"
+    notify "Distro: $PRETTY_NAME is not officially supported! Safemode is ON!"
     if ! $forceSafeMode ; then
      ! askYN "Do you want to STAY ON safeMode?"  && notify "switching to safeMode = false!" && safeMode=false
     fi
-  else
-    if ! $forceSafeMode ; then
-      if askYN "Safe mode is set to FALSE by default for $distro. Is this an OK selection?" ; then
-        notify "Safe mode is set to FALSE"
-        safeMode=false
-      else
-        notify "Changing safe mode to TRUE"
-        safeMode=true
-      fi
+    return 0
+    
+  fi
+  #if distro isnt supported then the function will have already returned, so we'll just ask this here to avoid boilerplate code
+  if ! $forceSafeMode ; then
+    if askYN "Safe mode is set to FALSE by default for $ID. Is this an OK selection?" ; then
+      notify "Safe mode is set to FALSE"
+      safeMode=false
+    else
+      notify "Changing safe mode to TRUE"
+      safeMode=true
     fi
+  else 
+    notify "forceSafeMode is on!"
   fi
 }
 
@@ -317,7 +307,7 @@ main(){
   processFlags "$@"
   [ "$EUID" -ne 0 ] && notify "Program is \033[31mnot\033[0m being run as root. Expect many things such as user deletion and password management to not work!"
   
-  getDistro
+  checkDistroRules
   
   
   
