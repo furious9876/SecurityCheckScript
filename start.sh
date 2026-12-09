@@ -30,7 +30,7 @@ notify(){
     warn "Undefined note called!!"
     return 0
   fi
-  ! $quiet && echo -e "[\036[35mNOTE\033[0m] $1" >&2
+  ! $quiet && echo -e "[\033[35mNOTE\033[0m] $1" >&2
   return 0
 }
 
