@@ -208,6 +208,34 @@ changePasswords(){
 
 }
 
+
+checkAndResolveFirewall(){
+  echo "----- firewall -----" >&2
+  if ! command -v ufw > /dev/null; then
+    warn "ufw is not installed"
+    if askYN "install ufw?"; then
+      apt install -y ufw
+    fi
+  fi
+
+  if command -v ufw > /dev/null; then
+    if ufe status | grep -q "active"; then
+      notify "firewall is already on"
+    elif askYN "turn on firewall?"; then
+      if askYN "is ssh (sshd) a critical service?"; then
+        ufw allow ssh
+        notify "allowed ssh through the firewall"
+      fi
+      ufw default deny incoming
+      ufw default allow outgoing
+      ufw --force enable
+      notify "firewall is on"
+    fi
+  fi
+
+}
+
+
 main(){
   processFlags "$@"
   [ "$EUID" -ne 0 ] && notify "Program is \033[31mnot\033[0m being run as root. Expect many things such as user deletion and password management to not work!"
