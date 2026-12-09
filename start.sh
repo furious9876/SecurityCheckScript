@@ -253,7 +253,8 @@ main(){
   if [ "$?" -ne 2 ] ; then #this'd be 2 if checkUserAccountValidity failed bc user abstained from validity check
     removeUsers "$unauthorizedUsers"
   fi
-  
+
+  checkAndResolveFirewall
 
 
   notify "Done!!"
