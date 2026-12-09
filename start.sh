@@ -35,7 +35,6 @@ notify(){
 }
 
 askYN(){
-  
   local resp=" "
   while [ "$resp" != "y" ] && [ "$resp" != "n" ] ; do
     echo -e -n "[\033[96mQUESTION\033[0m] $1 [Y/n] " >&2
@@ -130,6 +129,7 @@ restoreFromRestorePoint(){
   :
 }
 
+#sends every user of UID >= 1000 to stdout, each on a new line. No inputs
 getUserAccountInformation(){
   local line
   local output
@@ -170,7 +170,7 @@ checkUserAccountValidity(){
 }
 
 
-
+#Takes a list of invalid users through $1, and deletes them uppon scrip caller's consent. No outputs
 removeUsers(){
    #uncomment if needed
    #IFS=$OLDDIFS
@@ -303,6 +303,7 @@ syncPackageSources(){
 
 }
 
+#main function, this should always be the last line of the file, and be called with '$ main "$@"'. No outputs
 main(){
   processFlags "$@"
   [ "$EUID" -ne 0 ] && notify "Program is \033[31mnot\033[0m being run as root. Expect many things such as user deletion and password management to not work!"
