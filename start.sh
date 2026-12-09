@@ -87,6 +87,18 @@ processFlags(){
   done
   return 0
 }
+
+#returns 0 if $1 appears in $2 AS A WORD, else return 1
+isSubInStr(){
+  local check
+  for check in $2 ; do
+    if [ "$1" == "$check" ] ; then
+      return 0
+    fi
+  done
+  return 1
+}
+
 #----------actuall script stuff beyond this line-----------
 #checks if a the script should run in safe mode
 checkDistroRules(){
@@ -167,6 +179,38 @@ checkUserAccountValidity(){
       echo "$username"
     fi
   done <<< "$foundUserData"
+}
+
+#$1 should be the username of the user that you want to admin. No output
+reAdminUser(){
+  sudo adduser "$1" sudo
+}
+
+#$1 should be the username of the user that you want to un-admin. No output
+unAdminUser(){
+  sudo deluser "$1" sudo
+}
+
+checkUserAccountValidity2(){
+  local validAdminUsers
+  local validRegularUsers #between valid regular and admin users, there should be all valid users.
+  local allValidUsers #combinations of validAdminUsers and validRegularUsers
+  local foundUsers #users that where found to be ON the system ALREADY
+  local usersToDelete #all users that are to be deleted
+  local usersToUnadmin #users that shouldn't have admin perms but do anyways some how
+  local usersToReadmin #users that SHOULD have admin, but dont for whatever reason
+  foundUsers="$(awk -F':' '{print $1}' <<< "$1")" #Baisically gets the info from psswd that was passed to $1, and makes it only usernames
+  echo -e "[\033[96mQUESTION\033[0m] Enter all valid \033[34mADMIN\033[0m users seperated by a space ONLY. Enter '' to skip valid user check.   " >&2
+  read -ra validAdminUsers
+  echo -e "[\033[96mQUESTION\033[0m] Enter all valid \033[31mNON\033[34m-ADMIN\033[0m users seperated by a space ONLY. Enter '' to skip valid user check.   " >&2
+  read -ra validRegularUsers
+  allValidUsers="${validAdminUsers} ${validRegularUsers}"
+  local validUser #for the for loop only
+  for validUser in $validAdminUsers ; do
+    #if [[ isSubInStr "$validUser" "$allUsers" && isSubInStr ]]; then
+    #  :
+    #fi
+  done
 }
 
 
@@ -298,9 +342,14 @@ syncPackageSources(){
     fi
   fi
 
+}
 
-
-
+updates(){
+  if askYN "Install updates now?"; then
+  apt update
+  apt upgrade -y
+  notify "updates installed"
+  fi
 }
 
 #main function, this should always be the last line of the file, and be called with '$ main "$@"'. No outputs
@@ -315,7 +364,7 @@ main(){
   local foundUserAccounts
   foundUserAccounts="$(getUserAccountInformation)"
   local unauthorizedUsers
-  unauthorizedUsers="$(checkUserAccountValidity "$foundUserAccounts")"
+  unauthorizedUsers="$(checkUserAccountValidity2 "$foundUserAccounts")"
   #notify "Found UNAUTHORIZED users:"
   #echo "$unauthorizedUsers"
   if [ "$?" -ne 2 ] ; then #this'd be 2 if checkUserAccountValidity failed bc user abstained from validity check
@@ -325,6 +374,8 @@ main(){
   checkAndResolveFirewall
 
   syncPackageSources
+
+  updates
 
   notify "Done!!"
   exit 0
