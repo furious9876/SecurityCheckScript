@@ -206,11 +206,11 @@ checkUserAccountValidity2(){
   read -ra validRegularUsers
   allValidUsers="${validAdminUsers} ${validRegularUsers}"
   local validUser #for the for loop only
-  for validUser in $validAdminUsers ; do
+  #for validUser in $validAdminUsers ; do
     #if [[ isSubInStr "$validUser" "$allUsers" && isSubInStr ]]; then
     #  :
     #fi
-  done
+  #done
 }
 
 
@@ -224,7 +224,6 @@ removeUsers(){
    fi
    
    invalidUsersArr=("$1")
-   local response
    echo "------------------------------------------" >&2
    IFS=$OLDDIFS
    if askYN "Proceed with deleting users? \n{\n \033[31m${invalidUsersArr[*]}\033[0m\n}\n" ; then
@@ -233,8 +232,6 @@ removeUsers(){
     notify "Abborting User Deletion!"
     return 2
    fi
-   
-
    for user in "${invalidUsersArr[@]}" ; do
      echo "Deleting user: $user" >&2
      deluser user
