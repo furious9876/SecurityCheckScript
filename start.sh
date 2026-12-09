@@ -7,12 +7,22 @@ quiet=false
 debug=false
 MAINFOLDER=$(pwd)
 
+
+error(){
+  if [ $# -lt 1 ] ; then
+    error "Unspecified Error!"
+    return 0
+  fi
+  echo -e "\033[31m[ERROR]\033[0m $1" >&2
+  return 0
+}
+
 warn(){
   if [ $# -lt 1 ] ; then
     warn "Undefined warning called!!"
     return 0
   fi
-  echo -e "[\033[31mWARN\033[0m] $1" >&2
+  echo -e "[\033[93mWARN\033[0m] $1" >&2
   return 0
 }
 
@@ -21,7 +31,7 @@ notify(){
     warn "Undefined note called!!"
     return 0
   fi
-  ! $quiet && echo -e "[\033[93mNOTE\033[0m] $1" >&2
+  ! $quiet && echo -e "[\036[35mNOTE\033[0m] $1" >&2
   return 0
 }
 
@@ -86,7 +96,7 @@ processFlags(){
   done
   return 0
 }
-
+#----------actuall script stuff beyond this line-----------
 getDistro(){
   local distro
   distro="$(lsb_release -is)"
@@ -210,6 +220,10 @@ changePasswords(){
 
 
 checkAndResolveFirewall(){
+  if $safeMode ; then
+    notify "safeMode is enabled, skipping checkAndResolveFirewall!"
+    return 2
+  fi
   echo "----- firewall -----" >&2
   if ! command -v ufw > /dev/null; then
     warn "ufw is not installed"
@@ -235,6 +249,69 @@ checkAndResolveFirewall(){
 
 }
 
+syncPackageSources(){
+  if $safeMode ; then
+    notify "safeMode is set to true! Skipping package sources!"
+    return 2
+  fi
+  # get the os
+  source /etc/os-release
+  
+  file=""
+  if [[ $ID == debian && $VERSION_CODENAME == bookworm ]]; then
+    file=/etc/apt/sources.list
+    parts="main contrib non-free non-free-firmware"
+    new_list="deb http://deb.debian.org/debian bookworm $parts
+    deb http://deb.debian.org/debian bookworm-updates $parts
+    deb http://security.debian.org/debian-security bookworm-security $parts"
+  elif [[ $ID == linuxmint && $VERSION_ID == 21* ]]; then
+    file=/etc/apt/sources.list.d/official-package-repositories.list
+    parts="main restricted universe multiverse"
+    new_list="deb http://packages.linuxmint.com $VERSION_CODENAME main upstream import backport
+    deb http://archive.ubuntu.com/ubuntu jammy $parts
+    deb http://archive.ubuntu.com/ubuntu jammy-updates $parts
+    deb http://archive.ubuntu.com/ubuntu jammy-backports $parts
+    deb http://security.ubuntu.com/ubuntu jammy-security $parts"
+  else
+    warn "not a supported OS ($PRETTY_NAME), skipping package sources"
+    return 1
+  fi
+
+  if [[ -n $file ]]; then
+    notify "package sources right now:"
+    grep -rhv '^#' /etc/apt/sources.list /etc/apt/sources.list.d 2>/dev/null | grep -v '^$'
+
+    if ask "replace $file with the normal $PRETTY_NAME sources?"; then
+      # back up so we can undo if needed
+      mkdir -p /root/hardhat-backup/
+      backup="/root/hardhat-backup/$(basename "$file")"
+      cp "$file" "$backup"
+
+      echo "$new_list" > "$file"
+
+      # make sure the sources actually work
+      if apt update; then
+        info "package sources replaced (old list in $backup)"
+        warn "other package sources:"
+        ls /etc/apt/sources.list.d
+        return 0
+      else
+        cp "$backup" "$file"
+        error "apt update failed, old sources restored!"
+        warn "other package sources:"
+        ls /etc/apt/sources.list.d
+        return 1
+      fi
+
+      
+
+    fi
+  fi
+
+
+
+
+}
 
 main(){
   processFlags "$@"
@@ -256,6 +333,7 @@ main(){
 
   checkAndResolveFirewall
 
+  syncPackageSources
 
   notify "Done!!"
   exit 0
